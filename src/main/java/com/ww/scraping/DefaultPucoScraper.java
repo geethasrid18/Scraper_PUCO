@@ -13,7 +13,7 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class DefaultPucoScraper implements IPucoScraper {
 	private final WebDriver _driver = new ChromeDriver();
-	Wait<WebDriver> wait = new WebDriverWait(_driver, Duration.ofSeconds(45));
+	private final Wait<WebDriver> wait = new WebDriverWait(_driver, Duration.ofSeconds(45));
 	
 	private void pauseExecution(int seconds) {
 		try {
