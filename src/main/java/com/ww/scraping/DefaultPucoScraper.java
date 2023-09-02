@@ -31,18 +31,28 @@ public class DefaultPucoScraper implements IPucoScraper {
 	}
 
 	private void setDemandValue(int demand) {
+		wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//*[@id=\"typein_[Parameters].[Parameter 2]\"]/span[1]/input")));
 		var demandElement = _driver
 				.findElement(By.xpath("//*[@id=\"typein_[Parameters].[Parameter 2]\"]/span[1]/input"));
 		demandElement.click();
 		demandElement.sendKeys(Keys.CONTROL + "A");
 		demandElement.sendKeys(Keys.DELETE);
-		demandElement.sendKeys(String.valueOf(demand));
+		demandElement.sendKeys(String.valueOf(demand));	
+	}
+	
+	private void setReportDate(String reportDate) {
+		var dropdownElement = _driver.findElement(By.xpath("//*[@id=\"tableau_base_widget_LegacyCategoricalQuickFilter_4\"]/div/div[3]/span"));
+		dropdownElement.click();
 		
+		IReportDateProcessor processor = new DefaultReportDateProcessor();
+//		var dateEl = processor.getReportDateElement(_driver.findElements(By.xpath("//*[@id=\"tab-ui-id-1693619147277\"]/div")), reportDate);
+		var dateEl = processor.getReportDateElement(_driver.findElements(By.xpath("//*[@class=\"tileContainer\"]/div/div")), reportDate);
+		dateEl.click();
 	}
 
 	private void clickInEmptyArea() {
 		_driver.findElement(By.xpath("//*[@id=\"title8719939456359191566_12547043019288207132\"]/div[1]/div")).click();
-		pauseExecution(5);
+		pauseExecution(10);
 	}
 
 	private void downloadData() {
@@ -73,6 +83,8 @@ public class DefaultPucoScraper implements IPucoScraper {
 	@Override
 	public void scrape() {
 		loadPucoTableauDashboard();
+		setReportDate("July 2022");
+		pauseExecution(15);
 		setDemandValue(1000);
 		clickInEmptyArea();
 		downloadData();
