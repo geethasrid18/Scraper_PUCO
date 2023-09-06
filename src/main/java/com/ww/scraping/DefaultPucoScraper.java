@@ -30,7 +30,7 @@ public class DefaultPucoScraper implements IPucoScraper {
 				By.xpath("//*[@id=\"typein_[Parameters].[Parameter 2]\"]/span[1]/input")));
 	}
 
-	private void setDemandValue(int demand) {
+	private void setUsageValue(int demand) {
 		wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//*[@id=\"typein_[Parameters].[Parameter 2]\"]/span[1]/input")));
 		var demandElement = _driver
 				.findElement(By.xpath("//*[@id=\"typein_[Parameters].[Parameter 2]\"]/span[1]/input"));
@@ -40,10 +40,9 @@ public class DefaultPucoScraper implements IPucoScraper {
 		demandElement.sendKeys(String.valueOf(demand));	
 	}
 	
-	private void setReportDate(String reportDate) {
-//		IDropdownSelector processor = new EqualityDropdownSelector(By.xpath("//*[@id=\"tableau_base_widget_LegacyCategoricalQuickFilter_4\"]/div/div[3]/span"), _driver);
-		IDropdownSelector processor = new EqualityDropdownSelector("Report Date", _driver);
-		processor.selectValue(reportDate);
+	private void setDropdown(String filterName, String value) {
+		IDropdownSelector processor = new EqualityDropdownSelector(filterName, _driver);
+		processor.selectValue(value);
 	}
 
 	private void clickInEmptyArea() {
@@ -80,8 +79,10 @@ public class DefaultPucoScraper implements IPucoScraper {
 	@Override
 	public void scrape() {
 		loadPucoTableauDashboard();
-		setReportDate("July 2022");
-		setDemandValue(1000);
+		setDropdown("Report Date", "July 2022");
+		setDropdown("City", "Canton");
+		setDropdown("Customer Type", "Commercial");
+		setUsageValue(1000);
 		clickInEmptyArea();
 		downloadData();
 	}
