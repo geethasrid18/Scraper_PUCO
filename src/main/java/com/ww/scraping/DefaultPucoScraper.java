@@ -41,13 +41,15 @@ public class DefaultPucoScraper implements IPucoScraper {
 	}
 	
 	private void setReportDate(String reportDate) {
-		IDropdownSelector processor = new EqualityDropdownSelector(By.xpath("//*[@id=\"tableau_base_widget_LegacyCategoricalQuickFilter_4\"]/div/div[3]/span"), _driver);
+//		IDropdownSelector processor = new EqualityDropdownSelector(By.xpath("//*[@id=\"tableau_base_widget_LegacyCategoricalQuickFilter_4\"]/div/div[3]/span"), _driver);
+		IDropdownSelector processor = new EqualityDropdownSelector("Report Date", _driver);
 		processor.selectValue(reportDate);
 	}
 
 	private void clickInEmptyArea() {
 		_driver.findElement(By.xpath("//*[@id=\"title8719939456359191566_12547043019288207132\"]/div[1]/div")).click();
-		pauseExecution(10);
+		pauseExecution(5);
+		Helpers.waitForLoadingToFinish(_driver, wait);
 	}
 
 	private void downloadData() {
@@ -79,7 +81,6 @@ public class DefaultPucoScraper implements IPucoScraper {
 	public void scrape() {
 		loadPucoTableauDashboard();
 		setReportDate("July 2022");
-		pauseExecution(15);
 		setDemandValue(1000);
 		clickInEmptyArea();
 		downloadData();

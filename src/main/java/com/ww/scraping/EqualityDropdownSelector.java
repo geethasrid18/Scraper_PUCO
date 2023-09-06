@@ -11,6 +11,8 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Wait;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
+import com.ww.scraping.Helpers;
+
 class EqualityDropdownSelector implements IDropdownSelector {
 	private final By _locator;
 	private final WebDriver _driver;
@@ -32,6 +34,10 @@ class EqualityDropdownSelector implements IDropdownSelector {
 
 		_wait.until(ExpectedConditions.elementToBeClickable(locator));
 		_parent = driver.findElement(locator);
+	}
+	
+	public EqualityDropdownSelector(String filterName, WebDriver driver) {
+		this(By.xpath(String.format("//*/h3[@title='%s']/ancestor::div[contains(concat(' ', @class, ' '),' CategoricalFilter ')]//div[@class='CFContent']/span", filterName)), driver);
 	}
 
 	private List<WebElement> getDropdownOptions() {
@@ -59,20 +65,15 @@ class EqualityDropdownSelector implements IDropdownSelector {
 		throw new NotFoundException("No matching element found.");
 	}
 
-	private void waitForLoadingToFinish() {
-		var loadingPane = _driver.findElement(By.id("loadingGlassPane"));
-		_wait.until(e -> {
-			return loadingPane.getCssValue("cursor").equals("default");
-		});
-	}
+	
 
 	@Override
 	public void selectValue(String value) {
 		_parent.click();
 		var element = findMatchingElement(value);
 		element.click();
-		waitForLoadingToFinish();
-		System.out.println("We done");
+		
+		Helpers.waitForLoadingToFinish(_driver, _wait);
 	}
 
 }
