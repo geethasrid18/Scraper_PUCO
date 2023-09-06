@@ -1,10 +1,7 @@
 package com.ww.scraping;
 
 import java.time.Duration;
-import java.util.concurrent.TimeUnit;
-
 import org.openqa.selenium.By;
-import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -15,39 +12,25 @@ public class DefaultPucoScraper implements IPucoScraper {
 	private final WebDriver _driver = new ChromeDriver();
 	private final Wait<WebDriver> wait = new WebDriverWait(_driver, Duration.ofSeconds(45));
 	
-	private void pauseExecution(int seconds) {
-		try {
-			TimeUnit.SECONDS.sleep(seconds);
-		} catch (InterruptedException e1) {
-			// TODO Auto-generated catch block
-			e1.printStackTrace();
-		}
-	}
-
 	private void loadPucoTableauDashboard() {
 		_driver.get("https://analytics.das.ohio.gov/t/PUCPUB/views/UtilityRateSurvey/BillComponents");
 		wait.until(ExpectedConditions.visibilityOfAllElementsLocatedBy(
 				By.xpath("//*[@id=\"typein_[Parameters].[Parameter 2]\"]/span[1]/input")));
 	}
 
-	private void setUsageValue(int demand) {
-		wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//*[@id=\"typein_[Parameters].[Parameter 2]\"]/span[1]/input")));
-		var demandElement = _driver
-				.findElement(By.xpath("//*[@id=\"typein_[Parameters].[Parameter 2]\"]/span[1]/input"));
-		demandElement.click();
-		demandElement.sendKeys(Keys.CONTROL + "A");
-		demandElement.sendKeys(Keys.DELETE);
-		demandElement.sendKeys(String.valueOf(demand));	
+	private void setDropdown(String filterName, String value) {
+		IFieldProcessor processor = new EqualityDropdownSelector(filterName, _driver);
+		processor.setValue(value);
 	}
 	
-	private void setDropdown(String filterName, String value) {
-		IDropdownSelector processor = new EqualityDropdownSelector(filterName, _driver);
-		processor.selectValue(value);
+	private void setTextbox(String fieldName, String value) {
+		IFieldProcessor processor = new TextFieldProcessor(fieldName, _driver);
+		processor.setValue(value);
 	}
 
 	private void clickInEmptyArea() {
 		_driver.findElement(By.xpath("//*[@id=\"title8719939456359191566_12547043019288207132\"]/div[1]/div")).click();
-		pauseExecution(5);
+		Helpers.pauseExecution(5);
 		Helpers.waitForLoadingToFinish(_driver, wait);
 	}
 
@@ -73,16 +56,15 @@ public class DefaultPucoScraper implements IPucoScraper {
 		downloadButton.click();
 	}
 
-	public DefaultPucoScraper() {
-	}
-
 	@Override
 	public void scrape() {
 		loadPucoTableauDashboard();
-		setDropdown("Report Date", "July 2022");
 		setDropdown("City", "Canton");
 		setDropdown("Customer Type", "Commercial");
-		setUsageValue(1000);
+		setDropdown("Report Date", "July 2022");
+		setTextbox("Monthly Usage (kWh)", "300000");
+		setTextbox("Demand (kW)", "1000");
+		setTextbox("Reactive Demand (kVAR)","484.3");
 		clickInEmptyArea();
 		downloadData();
 	}

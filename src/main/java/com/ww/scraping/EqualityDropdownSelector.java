@@ -11,9 +11,7 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Wait;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
-import com.ww.scraping.Helpers;
-
-class EqualityDropdownSelector implements IDropdownSelector {
+class EqualityDropdownSelector implements IFieldProcessor {
 	private final By _locator;
 	private final WebDriver _driver;
 	private final WebElement _parent;
@@ -32,8 +30,8 @@ class EqualityDropdownSelector implements IDropdownSelector {
 
 		_wait = new WebDriverWait(_driver, Duration.ofSeconds(20));
 
-		_wait.until(ExpectedConditions.elementToBeClickable(locator));
-		_parent = driver.findElement(locator);
+		_wait.until(ExpectedConditions.elementToBeClickable(_locator));
+		_parent = driver.findElement(_locator);
 	}
 	
 	public EqualityDropdownSelector(String filterName, WebDriver driver) {
@@ -68,11 +66,12 @@ class EqualityDropdownSelector implements IDropdownSelector {
 	
 
 	@Override
-	public void selectValue(String value) {
+	public void setValue(String value) {
 		_parent.click();
 		var element = findMatchingElement(value);
 		element.click();
 		
+		Helpers.pauseExecution(3);
 		Helpers.waitForLoadingToFinish(_driver, _wait);
 	}
 
