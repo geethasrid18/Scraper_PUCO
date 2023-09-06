@@ -41,13 +41,8 @@ public class DefaultPucoScraper implements IPucoScraper {
 	}
 	
 	private void setReportDate(String reportDate) {
-		var dropdownElement = _driver.findElement(By.xpath("//*[@id=\"tableau_base_widget_LegacyCategoricalQuickFilter_4\"]/div/div[3]/span"));
-		dropdownElement.click();
-		
-		IReportDateProcessor processor = new DefaultReportDateProcessor();
-//		var dateEl = processor.getReportDateElement(_driver.findElements(By.xpath("//*[@id=\"tab-ui-id-1693619147277\"]/div")), reportDate);
-		var dateEl = processor.getReportDateElement(_driver.findElements(By.xpath("//*[@class=\"tileContainer\"]/div/div")), reportDate);
-		dateEl.click();
+		IDropdownSelector processor = new EqualityDropdownSelector(By.xpath("//*[@id=\"tableau_base_widget_LegacyCategoricalQuickFilter_4\"]/div/div[3]/span"), _driver);
+		processor.selectValue(reportDate);
 	}
 
 	private void clickInEmptyArea() {
