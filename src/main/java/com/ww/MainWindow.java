@@ -135,6 +135,7 @@ public class MainWindow {
 
 		JList<String> listCities = new JList<String>(
 				new Vector<String>(EnumHelpers.getValuesAsStringList(City.class)));
+		listCities.setSelectedIndex(0);
 		scrollCities.setViewportView(listCities);
 
 		JLabel lblReportDate = new JLabel("Report Date");
@@ -156,6 +157,7 @@ public class MainWindow {
 
 		JList<String> listReportDates = new JList<String>(
 				new Vector<String>(ReportDatesGenerator.getCurrentReportDates()));
+		listReportDates.setSelectedIndex(0);
 		scrollReportDates.setViewportView(listReportDates);
 
 		JPanel usagePanel = new JPanel();
@@ -195,6 +197,7 @@ public class MainWindow {
 
 		JList<String> listRateTypes = new JList<String>(
 				new Vector<String>(EnumHelpers.getValuesAsStringList(RateType.class)));
+		listRateTypes.setSelectedIndex(0);
 		GridBagConstraints gbc_listRateTypes = new GridBagConstraints();
 		gbc_listRateTypes.weighty = 1.0;
 		gbc_listRateTypes.insets = new Insets(0, 0, 5, 0);
