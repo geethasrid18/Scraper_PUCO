@@ -1,5 +1,7 @@
 package com.ww.gui;
 
-public interface IFormValidator {
+import javax.swing.JPanel;
 
+public interface IFormValidator {
+	public boolean validateForm(JPanel panel);
 }

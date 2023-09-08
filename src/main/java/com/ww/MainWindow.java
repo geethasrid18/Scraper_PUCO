@@ -45,10 +45,10 @@ public class MainWindow {
 
 	private JFrame frmPucoDataScraper;
 	private JTextField textField;
-	private JTextField textField_1;
-	private JTextField textField_2;
-	private JTextField textField_3;
-	private JTextField textField_4;
+	private JTextField txtMonthlyUsageElectric;
+	private JTextField txtDemandElectric;
+	private JTextField txtReactiveDemandElectric;
+	private JTextField txtMonthlyUsageGas;
 
 	/**
 	 * Launch the application.
@@ -168,21 +168,21 @@ public class MainWindow {
 		simplePanel.add(usagePanel, gbc_usagePanel);
 		usagePanel.setLayout(new CardLayout(0, 0));
 
-		JComboBox comboBox = new JComboBox();
-		comboBox.addActionListener(new ActionListener() {
+		JComboBox cbUtilityType = new JComboBox();
+		cbUtilityType.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				var layout = (CardLayout) usagePanel.getLayout();
-				layout.show(usagePanel, comboBox.getModel().getSelectedItem().toString());
+				layout.show(usagePanel, cbUtilityType.getModel().getSelectedItem().toString());
 			}
 		});
-		comboBox.setModel(new DefaultComboBoxModel<Object>(UtilityType.values()));
-		GridBagConstraints gbc_comboBox = new GridBagConstraints();
-		gbc_comboBox.weighty = 1.0;
-		gbc_comboBox.insets = new Insets(0, 0, 5, 0);
-		gbc_comboBox.fill = GridBagConstraints.HORIZONTAL;
-		gbc_comboBox.gridx = 1;
-		gbc_comboBox.gridy = 1;
-		simplePanel.add(comboBox, gbc_comboBox);
+		cbUtilityType.setModel(new DefaultComboBoxModel<Object>(UtilityType.values()));
+		GridBagConstraints gbc_cbUtilityType = new GridBagConstraints();
+		gbc_cbUtilityType.weighty = 1.0;
+		gbc_cbUtilityType.insets = new Insets(0, 0, 5, 0);
+		gbc_cbUtilityType.fill = GridBagConstraints.HORIZONTAL;
+		gbc_cbUtilityType.gridx = 1;
+		gbc_cbUtilityType.gridy = 1;
+		simplePanel.add(cbUtilityType, gbc_cbUtilityType);
 
 		JLabel lblRateType = new JLabel("Rate Type");
 		GridBagConstraints gbc_lblRateType = new GridBagConstraints();
@@ -215,26 +215,26 @@ public class MainWindow {
 		usagePanel.add(electricUsagePane, "Electric");
 		electricUsagePane.setLayout(new GridLayout(0, 4, 0, 10));
 
-		JLabel lblNewLabel_4 = new JLabel("Monthly Usage (kWh)");
-		electricUsagePane.add(lblNewLabel_4);
+		JLabel lblMonthlyUsageElectric = new JLabel("Monthly Usage (kWh)");
+		electricUsagePane.add(lblMonthlyUsageElectric);
 
-		textField_1 = new JTextField();
-		electricUsagePane.add(textField_1);
-		textField_1.setColumns(10);
+		txtMonthlyUsageElectric = new JTextField();
+		electricUsagePane.add(txtMonthlyUsageElectric);
+		txtMonthlyUsageElectric.setColumns(10);
 
-		JLabel lblNewLabel_5 = new JLabel("Demand (kW)");
-		electricUsagePane.add(lblNewLabel_5);
+		JLabel lblDemandElectric = new JLabel("Demand (kW)");
+		electricUsagePane.add(lblDemandElectric);
 
-		textField_2 = new JTextField();
-		electricUsagePane.add(textField_2);
-		textField_2.setColumns(10);
+		txtDemandElectric = new JTextField();
+		electricUsagePane.add(txtDemandElectric);
+		txtDemandElectric.setColumns(10);
 
-		JLabel lblNewLabel_6 = new JLabel("Reactive Demand (kVAR)");
-		electricUsagePane.add(lblNewLabel_6);
+		JLabel lblReactiveDemandElectric = new JLabel("Reactive Demand (kVAR)");
+		electricUsagePane.add(lblReactiveDemandElectric);
 
-		textField_3 = new JTextField();
-		electricUsagePane.add(textField_3);
-		textField_3.setColumns(10);
+		txtReactiveDemandElectric = new JTextField();
+		electricUsagePane.add(txtReactiveDemandElectric);
+		txtReactiveDemandElectric.setColumns(10);
 
 		JPanel gasUsagePane = new JPanel();
 		FlowLayout fl_gasUsagePane = (FlowLayout) gasUsagePane.getLayout();
@@ -245,13 +245,13 @@ public class MainWindow {
 		JLabel lblNewLabel_7 = new JLabel("Monthly Usage");
 		gasUsagePane.add(lblNewLabel_7);
 
-		textField_4 = new JTextField();
-		gasUsagePane.add(textField_4);
-		textField_4.setColumns(10);
+		txtMonthlyUsageGas = new JTextField();
+		gasUsagePane.add(txtMonthlyUsageGas);
+		txtMonthlyUsageGas.setColumns(10);
 
-		JComboBox comboBox_1 = new JComboBox();
-		comboBox_1.setModel(new DefaultComboBoxModel(GasUsageUnits.values()));
-		gasUsagePane.add(comboBox_1);
+		JComboBox cbUnitsGas = new JComboBox();
+		cbUnitsGas.setModel(new DefaultComboBoxModel(GasUsageUnits.values()));
+		gasUsagePane.add(cbUnitsGas);
 
 		JButton btnNewButton = new JButton("Scrape PUCO");
 		GridBagConstraints gbc_btnNewButton = new GridBagConstraints();
