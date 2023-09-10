@@ -38,6 +38,7 @@ import java.awt.CardLayout;
 import com.ww.core.enums.UtilityType;
 import com.ww.core.helpers.EnumHelpers;
 import com.ww.core.helpers.ReportDatesGenerator;
+import com.jgoodies.common.base.SystemUtils;
 import com.ww.core.enums.City;
 import com.ww.core.enums.GasUsageUnits;
 import java.awt.FlowLayout;
@@ -80,7 +81,11 @@ public class MainWindow {
 	 */
 	private void initialize() {
 		try {
-			UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+			if (SystemUtils.IS_OS_LINUX) {
+				UIManager.setLookAndFeel(new javax.swing.plaf.nimbus.NimbusLookAndFeel());
+			} else {
+				UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+			}
 		} catch (ClassNotFoundException | InstantiationException | IllegalAccessException
 				| UnsupportedLookAndFeelException e) {
 			// TODO Auto-generated catch block
@@ -142,8 +147,7 @@ public class MainWindow {
 		simplePanel.add(scrollCities, gbc_scrollCities);
 		City.values();
 
-		JList<String> listCities = new JList<String>(
-				new Vector<String>(EnumHelpers.getValuesAsStringList(City.class)));
+		JList<String> listCities = new JList<String>(new Vector<String>(EnumHelpers.getValuesAsStringList(City.class)));
 		listCities.setSelectedIndex(0);
 		scrollCities.setViewportView(listCities);
 
