@@ -19,7 +19,7 @@ public class CsvValidator {
 	public boolean validateCsvFormat(CSVFormat format) throws FileNotFoundException {
 		Reader in = new FileReader(filePath);
 		try {
-			Iterable<CSVRecord> records = format.parse(in);
+			Iterable<CSVRecord> records = format.withFirstRecordAsHeader().parse(in);
 			for (CSVRecord record: records) {
 				for (String field : fieldNames) {
 					record.get(field);
