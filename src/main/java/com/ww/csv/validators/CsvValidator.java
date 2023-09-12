@@ -8,7 +8,7 @@ import java.io.Reader;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
 
-public abstract class CsvValidator {
+public class CsvValidator {
 	private String filePath;
 	private String[] fieldNames = new String[] {"City","Customer Type","Report Date","Monthly Usage (kWh)","Demand (kW)","Reactive Demand (kVAR)"};
 	
