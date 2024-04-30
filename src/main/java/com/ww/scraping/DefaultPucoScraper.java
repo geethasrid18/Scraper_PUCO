@@ -8,6 +8,8 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Wait;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
+import com.ww.core.ScrapeRequest;
+
 public class DefaultPucoScraper implements IPucoScraper {
 	private final WebDriver _driver = new ChromeDriver();
 	private final Wait<WebDriver> wait = new WebDriverWait(_driver, Duration.ofSeconds(45));
@@ -57,7 +59,7 @@ public class DefaultPucoScraper implements IPucoScraper {
 	}
 
 	@Override
-	public void scrape() {
+	public void scrape(ScrapeRequest scrapeRequest) {
 		loadPucoTableauDashboard();
 		setDropdown("City", "Canton");
 		setDropdown("Customer Type", "Commercial");
