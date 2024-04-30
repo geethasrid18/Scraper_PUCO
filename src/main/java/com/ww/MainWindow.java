@@ -228,7 +228,7 @@ public class MainWindow {
 		simplePanel.add(lblCity, gbc_lblCity);
 
 		JPanel electricUsagePane = new JPanel();
-		usagePanel.add(electricUsagePane, "Electric");
+		usagePanel.add(electricUsagePane, UtilityType.Electric.toString());
 		electricUsagePane.setLayout(new GridLayout(0, 4, 0, 10));
 
 		JLabel lblMonthlyUsageElectric = new JLabel("Monthly Usage (kWh)");
@@ -256,7 +256,7 @@ public class MainWindow {
 		FlowLayout fl_gasUsagePane = (FlowLayout) gasUsagePane.getLayout();
 		fl_gasUsagePane.setHgap(0);
 		fl_gasUsagePane.setAlignment(FlowLayout.LEFT);
-		usagePanel.add(gasUsagePane, "Gas");
+		usagePanel.add(gasUsagePane, UtilityType.Gas.toString());
 
 		JLabel lblNewLabel_7 = new JLabel("Monthly Usage");
 		gasUsagePane.add(lblNewLabel_7);
@@ -283,7 +283,7 @@ public class MainWindow {
 		btnNewButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				IPucoScraper scraper = new DefaultPucoScraper();
-				scraper.scrape();
+				scraper.scrape(null);
 			}
 		});
 
