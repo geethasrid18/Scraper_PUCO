@@ -7,8 +7,7 @@ public class BulkScrapeRequest {
 	private ArrayList<ScrapeRequest> scrapeRequests = new ArrayList<ScrapeRequest>();
 	
 	
-	public BulkScrapeRequest(ArrayList<ScrapeRequest> scrapeRequests) {
-		this.scrapeRequests = scrapeRequests;
+	public BulkScrapeRequest() {
 	}
 
 

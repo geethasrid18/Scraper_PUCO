@@ -8,7 +8,7 @@ import org.apache.commons.csv.CSVFormat;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import com.ww.csv.validators.CsvValidator;
+import com.ww.csv.CsvReader;
 
 class CsvValidatorTests {
 
@@ -22,8 +22,8 @@ class CsvValidatorTests {
 		writer.write("Canton,Residential,August 2023,750,0,0");
 		writer.close();
 		
-		CsvValidator validator = new CsvValidator(f.getAbsolutePath());
-		Assertions.assertTrue(validator.validateCsvFormat(CSVFormat.EXCEL));
+		CsvReader validator = new CsvReader(f.getAbsolutePath());
+		Assertions.assertTrue(validator.readCsv(CSVFormat.EXCEL));
 	}
 	
 	@Test
@@ -36,8 +36,8 @@ class CsvValidatorTests {
 		writer.write("Canton,August 2023,750,0,0");
 		writer.close();
 		
-		CsvValidator validator = new CsvValidator(f.getAbsolutePath());
-		Assertions.assertFalse(validator.validateCsvFormat(CSVFormat.EXCEL));
+		CsvReader validator = new CsvReader(f.getAbsolutePath());
+		Assertions.assertFalse(validator.readCsv(CSVFormat.EXCEL));
 	}
 
 	@Test
@@ -50,8 +50,8 @@ class CsvValidatorTests {
 		writer.write(",Residential,August 2023,750,0,0");
 		writer.close();
 
-		CsvValidator validator = new CsvValidator(f.getAbsolutePath());
-		Assertions.assertFalse(validator.validateCsvFormat(CSVFormat.EXCEL));
+		CsvReader validator = new CsvReader(f.getAbsolutePath());
+		Assertions.assertFalse(validator.readCsv(CSVFormat.EXCEL));
 	}
 
 	@Test
@@ -64,8 +64,8 @@ class CsvValidatorTests {
 		writer.write("Athens,Residential,August 2023,750,0,0");
 		writer.close();
 
-		CsvValidator validator = new CsvValidator(f.getAbsolutePath());
-		Assertions.assertFalse(validator.validateCsvFormat(CSVFormat.EXCEL));
+		CsvReader validator = new CsvReader(f.getAbsolutePath());
+		Assertions.assertFalse(validator.readCsv(CSVFormat.EXCEL));
 	}
 
 	@Test
@@ -78,8 +78,8 @@ class CsvValidatorTests {
 		writer.write("Athens,Residential,August 2023,750,0,a");
 		writer.close();
 
-		CsvValidator validator = new CsvValidator(f.getAbsolutePath());
-		Assertions.assertFalse(validator.validateCsvFormat(CSVFormat.EXCEL));
+		CsvReader validator = new CsvReader(f.getAbsolutePath());
+		Assertions.assertFalse(validator.readCsv(CSVFormat.EXCEL));
 	}
 
 }

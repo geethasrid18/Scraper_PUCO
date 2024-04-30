@@ -1,4 +1,4 @@
-package com.ww.csv.validators;
+package com.ww.csv;
 
 import java.io.FileNotFoundException;
 import java.io.FileReader;
@@ -11,10 +11,16 @@ import java.util.Map;
 import java.util.List;
 
 import com.ww.core.enums.City;
+import com.ww.csv.validators.DoubleValidator;
+import com.ww.csv.validators.EnumValidator;
+import com.ww.csv.validators.IFieldValidator;
+import com.ww.csv.validators.NonNullOrEmptyStringFieldValidator;
+import com.ww.csv.validators.ReportDateValidator;
+
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
 
-public class CsvValidator {
+public class CsvReader {
     private String filePath;
     private Map<String, List<IFieldValidator>> fieldNames = Map.ofEntries(
             new AbstractMap.SimpleEntry<String, List<IFieldValidator>>("City", List.<IFieldValidator>of(new NonNullOrEmptyStringFieldValidator(),
@@ -30,11 +36,11 @@ public class CsvValidator {
                     new DoubleValidator()))
     );
 
-    public CsvValidator(String filePath) {
+    public CsvReader(String filePath) {
         this.filePath = filePath;
     }
 
-    public boolean validateCsvFormat(CSVFormat format) throws FileNotFoundException {
+    public boolean readCsv(CSVFormat format) throws FileNotFoundException {
         Reader in = new FileReader(filePath);
         try {
             Iterable<CSVRecord> records = format.withFirstRecordAsHeader().parse(in);
