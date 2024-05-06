@@ -4,61 +4,58 @@ import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.Reader;
-import java.util.AbstractMap;
-import java.util.ArrayList;
+import java.util.EmptyStackException;
 import java.util.Map;
-
 import java.util.List;
 
-import com.ww.core.enums.City;
-import com.ww.csv.validators.DoubleValidator;
-import com.ww.csv.validators.EnumValidator;
-import com.ww.csv.validators.IFieldValidator;
-import com.ww.csv.validators.NonNullOrEmptyStringFieldValidator;
-import com.ww.csv.validators.ReportDateValidator;
+import com.ww.core.IScrapeRequest;
+import com.ww.core.helpers.exceptions.InvalidFileException;
+import com.ww.core.parsers.IScrapeRequestParser;
+import com.ww.core.parsers.ElectricScrapeRequestParser;
+import com.ww.csv.validators.strategies.ElectricValidationStrategy;
+import com.ww.csv.validators.strategies.GasValidationStrategy;
+import com.ww.csv.validators.strategies.IValidationStrategy;
 
 import org.apache.commons.csv.CSVFormat;
-import org.apache.commons.csv.CSVRecord;
 
 public class CsvReader {
     private String filePath;
-    private Map<String, List<IFieldValidator>> fieldNames = Map.ofEntries(
-            new AbstractMap.SimpleEntry<String, List<IFieldValidator>>("City", List.<IFieldValidator>of(new NonNullOrEmptyStringFieldValidator(),
-                    new EnumValidator(City.class))),
-            new AbstractMap.SimpleEntry<String, List<IFieldValidator>>("Customer Type", List.<IFieldValidator>of(new NonNullOrEmptyStringFieldValidator())),
-            new AbstractMap.SimpleEntry<String, List<IFieldValidator>>("Report Date", List.<IFieldValidator>of(new NonNullOrEmptyStringFieldValidator(),
-                    new ReportDateValidator())),
-            new AbstractMap.SimpleEntry<String, List<IFieldValidator>>("Monthly Usage (kWh)", List.of(new NonNullOrEmptyStringFieldValidator(),
-                    new DoubleValidator())),
-            new AbstractMap.SimpleEntry<String, List<IFieldValidator>>("Demand (kW)", List.of(new NonNullOrEmptyStringFieldValidator(),
-                    new DoubleValidator())),
-            new AbstractMap.SimpleEntry<String, List<IFieldValidator>>("Reactive Demand (kVAR)", List.of(new NonNullOrEmptyStringFieldValidator(),
-                    new DoubleValidator()))
-    );
+    
+    private Map<String, IValidationStrategy> validationStrategies = Map.ofEntries(
+    		Map.entry("electric", new ElectricValidationStrategy()),
+    		Map.entry("gas", new GasValidationStrategy())
+    		);
+    
+    private Map<String, IScrapeRequestParser> parserStrategies = Map.ofEntries(
+    		Map.entry("electric", new ElectricScrapeRequestParser())
+    		);
 
     public CsvReader(String filePath) {
         this.filePath = filePath;
     }
 
-    public boolean readCsv(CSVFormat format) throws FileNotFoundException {
+    public List<IScrapeRequest> readCsv(CSVFormat format) 
+    		throws FileNotFoundException, EmptyStackException, InvalidFileException, IOException
+    {
         Reader in = new FileReader(filePath);
-        try {
-            Iterable<CSVRecord> records = format.withFirstRecordAsHeader().parse(in);
-            for (CSVRecord record : records) {
-                for (var field : fieldNames.entrySet()) {
-                    var value = record.get(field.getKey());
 
-                    for (var validator : field.getValue()) {
-                        if (!validator.validateField(value)) {
-                            return false;
-                        }
-                    }
-                }
-                break;
-            }
-            return true;
-        } catch (IllegalArgumentException | IOException e) {
-            return false;
+        var parser = format.withFirstRecordAsHeader().parse(in);
+        var records = parser.getRecords();
+        
+        if (records.size() == 0) {
+        	throw new EmptyStackException();
         }
+        
+        try {
+        	String recordType = records.get(0).get(CsvFieldNames.RECORD_TYPE);
+        	if (!validationStrategies.get(recordType.toLowerCase()).validateFields(records)) {
+        		throw new InvalidFileException();
+        	}
+        	
+        	return parserStrategies.get(recordType.toLowerCase()).parseCsv(records);
+        } catch (Exception e) {
+        	throw new InvalidFileException();
+        }
+        
     }
 }

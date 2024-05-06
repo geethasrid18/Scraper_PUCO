@@ -4,14 +4,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class BulkScrapeRequest {
-	private ArrayList<ScrapeRequest> scrapeRequests = new ArrayList<ScrapeRequest>();
+	private ArrayList<ElectricScrapeRequest> scrapeRequests = new ArrayList<ElectricScrapeRequest>();
 	
 	
 	public BulkScrapeRequest() {
 	}
 
 
-	List<ScrapeRequest> getScrapeRequests() {
+	List<ElectricScrapeRequest> getScrapeRequests() {
 		return scrapeRequests;
 	}
 }

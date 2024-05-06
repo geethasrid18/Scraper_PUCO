@@ -8,7 +8,8 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Wait;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
-import com.ww.core.ScrapeRequest;
+import com.ww.core.ElectricScrapeRequest;
+import com.ww.core.IScrapeRequest;
 
 public class DefaultPucoScraper implements IPucoScraper {
 	private final WebDriver _driver = new ChromeDriver();
@@ -18,16 +19,6 @@ public class DefaultPucoScraper implements IPucoScraper {
 		_driver.get("https://analytics.das.ohio.gov/t/PUCPUB/views/UtilityRateSurvey/BillComponents");
 		wait.until(ExpectedConditions.visibilityOfAllElementsLocatedBy(
 				By.xpath("//*[@id=\"typein_[Parameters].[Parameter 2]\"]/span[1]/input")));
-	}
-
-	private void setDropdown(String filterName, String value) {
-		IFieldProcessor processor = new EqualityDropdownSelector(filterName, _driver);
-		processor.setValue(value);
-	}
-	
-	private void setTextbox(String fieldName, String value) {
-		IFieldProcessor processor = new TextFieldProcessor(fieldName, _driver);
-		processor.setValue(value);
 	}
 
 	private void clickInEmptyArea() {
@@ -57,16 +48,28 @@ public class DefaultPucoScraper implements IPucoScraper {
 		wait.until(ExpectedConditions.elementToBeClickable(downloadButton));
 		downloadButton.click();
 	}
+	
+	@Override
+	public void setDropdown(String filterName, String value) {
+		IFieldProcessor processor = new EqualityDropdownSelector(filterName, _driver);
+		processor.setValue(value);
+	}
+	
+	public void setTextbox(String fieldName, String value) {
+		IFieldProcessor processor = new TextFieldProcessor(fieldName, _driver);
+		processor.setValue(value);
+	}
 
 	@Override
-	public void scrape(ScrapeRequest scrapeRequest) {
+	public void scrape(IScrapeRequest scrapeRequest) {
 		loadPucoTableauDashboard();
-		setDropdown("City", "Canton");
-		setDropdown("Customer Type", "Commercial");
-		setDropdown("Report Date", "July 2022");
-		setTextbox("Monthly Usage (kWh)", "300000");
-		setTextbox("Demand (kW)", "1000");
-		setTextbox("Reactive Demand (kVAR)","484.3");
+//		setDropdown("City", "Canton");
+//		setDropdown("Customer Type", "Commercial");
+//		setDropdown("Report Date", "July 2022");
+//		setTextbox("Monthly Usage (kWh)", "300000");
+//		setTextbox("Demand (kW)", "1000");
+//		setTextbox("Reactive Demand (kVAR)","484.3");
+		scrapeRequest.setValues(this);
 		clickInEmptyArea();
 		downloadData();
 	}
