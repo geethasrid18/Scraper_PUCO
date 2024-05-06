@@ -1,5 +1,6 @@
 package com.ww.core;
 
+import com.ww.core.enums.UtilityType;
 import com.ww.scraping.IPucoScraper;
 
 public record GasScrapeRequest(String city, String customerType, String reportDate,
@@ -7,6 +8,7 @@ public record GasScrapeRequest(String city, String customerType, String reportDa
 
 	@Override
 	public void setValues(IPucoScraper scraper) {
+		scraper.setDropdown("Utility Type", UtilityType.Gas.toString());
 		scraper.setDropdown("City", city);
 		scraper.setDropdown("Customer Type", customerType);
 		scraper.setDropdown("Report Date", reportDate);
@@ -14,4 +16,9 @@ public record GasScrapeRequest(String city, String customerType, String reportDa
 		scraper.setTextbox("Monthly Usage (Mcf or Ccf)", monthlyUsage);
 	}
 	
+	@Override
+	public String getIdentifierText() {
+		return reportDate + " - " + customerType + " - " + city + ": MonthlyUsage of " + monthlyUsage
+				+ ", Units of " + usageUnits;
+	}
 }

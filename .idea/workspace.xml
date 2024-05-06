@@ -5,8 +5,14 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="1a330b82-1197-4306-919a-3d08af3a0efc" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.classpath" beforeDir="false" afterPath="$PROJECT_DIR$/.classpath" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/ww/MainWindow.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ww/MainWindow.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/ww/core/parsers/ElectricScrapeRequestParser.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ww/core/parsers/ElectricScrapeRequestParser.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/ww/core/parsers/IScrapeRequestParser.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ww/core/parsers/IScrapeRequestParser.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/ww/scraping/DefaultPucoScraper.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ww/scraping/DefaultPucoScraper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/ww/scraping/EqualityDropdownSelector.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ww/scraping/EqualityDropdownSelector.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/CsvValidatorTests.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/CsvValidatorTests.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -51,7 +57,7 @@
     "RunOnceActivity.OpenProjectViewOnStart": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "WebServerToolWindowFactoryState": "false",
-    "git-widget-placeholder": "feature/csv-validation",
+    "git-widget-placeholder": "feature/csv-reading",
     "ignore.virus.scanning.warn.message": "true",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "C:/Users/William Welch/eclipse-workspace/PucoTableauScraper",
@@ -103,6 +109,9 @@
       <workItem from="1697510711267" duration="111000" />
       <workItem from="1714274200663" duration="96000" />
       <workItem from="1714274311068" duration="2167000" />
+      <workItem from="1714962242523" duration="4000" />
+      <workItem from="1714967230233" duration="54000" />
+      <workItem from="1714967294238" duration="24000" />
     </task>
     <servers />
   </component>

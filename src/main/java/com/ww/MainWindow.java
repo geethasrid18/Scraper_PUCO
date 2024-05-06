@@ -1,57 +1,71 @@
 package com.ww;
 
+import java.awt.CardLayout;
 import java.awt.EventQueue;
-
-import javax.swing.JFrame;
-import javax.swing.JButton;
-import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.GridLayout;
+import java.awt.Insets;
+import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.List;
 import java.util.Vector;
-import java.util.stream.Stream;
-import java.awt.event.ActionEvent;
 
-import com.ww.scraping.*;
-import java.awt.GridLayout;
-import javax.swing.JTabbedPane;
+import javax.swing.DefaultComboBoxModel;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JFileChooser;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JPanel;
-import javax.swing.BoxLayout;
-import javax.swing.JToolBar;
-import java.awt.GridBagLayout;
-import java.awt.GridBagConstraints;
-import java.awt.Insets;
-import javax.swing.SwingConstants;
+import javax.swing.JScrollPane;
+import javax.swing.JTabbedPane;
+import javax.swing.JTextField;
+import javax.swing.SwingWorker;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import javax.swing.filechooser.FileNameExtensionFilter;
-import javax.swing.JCheckBox;
-import javax.swing.JComboBox;
-import javax.swing.JFileChooser;
-import javax.swing.JLabel;
-import javax.swing.JTextArea;
-import javax.swing.JTextField;
-import javax.swing.DefaultComboBoxModel;
+
+import com.jgoodies.common.base.SystemUtils;
+import com.ww.core.IScrapeRequest;
+import com.ww.core.enums.City;
+import com.ww.core.enums.EntryType;
+import com.ww.core.enums.GasUsageUnits;
 import com.ww.core.enums.RateType;
-import javax.swing.JList;
-import javax.swing.AbstractListModel;
-import java.awt.CardLayout;
 import com.ww.core.enums.UtilityType;
 import com.ww.core.helpers.EnumHelpers;
 import com.ww.core.helpers.ReportDatesGenerator;
-import com.jgoodies.common.base.SystemUtils;
-import com.ww.core.enums.City;
-import com.ww.core.enums.GasUsageUnits;
-import java.awt.FlowLayout;
-import javax.swing.JScrollPane;
+import com.ww.core.parsers.ElectricScrapeRequestParser;
+import com.ww.gui.ScrapePucoActionListener;
+import com.ww.scraping.DefaultPucoScraper;
+import com.ww.scraping.IPucoScraper;
+import javax.swing.JProgressBar;
 
 public class MainWindow {
 
 	private JFrame frmPucoDataScraper;
-	private JTextField textField;
+	
+	private JTabbedPane tabbedPane;
+	
+	private JTextField csvFilePath;
 	private JTextField txtMonthlyUsageElectric;
 	private JTextField txtDemandElectric;
 	private JTextField txtReactiveDemandElectric;
 	private JTextField txtMonthlyUsageGas;
+	
+	private JComboBox<UtilityType> cbUtilityType;
+	private JComboBox cbUnitsGas;
+	
+	private JList<String> listCities;
+	private JList<String> listReportDates;
+	private JList<String> listRateTypes;
+	
+	private JLabel lblNumRows;
+	
+	private JProgressBar progressBar;
+	
 
 	/**
 	 * Launch the application.
@@ -75,6 +89,79 @@ public class MainWindow {
 	public MainWindow() {
 		initialize();
 	}
+	
+	public String getCsvFilePath() {
+		return csvFilePath.getText();
+	}
+	
+	public String getMonthlyUsage() {
+		if (cbUtilityType.getSelectedItem().equals(UtilityType.Electric)) {
+			return txtMonthlyUsageElectric.getText();
+		} else if (cbUtilityType.getSelectedItem().equals(UtilityType.Gas)) {
+			return txtMonthlyUsageGas.getText();
+		} else {
+			throw new UnsupportedOperationException();
+		}
+	}
+	
+	public String getElectricDemand() {
+		return txtDemandElectric.getText();
+	}
+	
+	public String getElectricReactiveDemand() {
+		return txtReactiveDemandElectric.getText();
+	}
+	
+	public UtilityType getUtilityType() {
+		return (UtilityType)cbUtilityType.getSelectedItem();
+	}
+	
+	public String getGasUnits() {
+		return (String)cbUnitsGas.getSelectedItem();
+	}
+	
+	public List<String> getSelectedCities() {
+		return listCities.getSelectedValuesList();
+	}
+	
+	public List<String> getSelectedMonths() {
+		return listReportDates.getSelectedValuesList();
+	}
+	
+	public List<String> getSelectedCustomerTypes() {
+		return listRateTypes.getSelectedValuesList();
+	}
+	
+	private EntryType getEntryType() {
+		return tabbedPane.getTitleAt(tabbedPane.getSelectedIndex()).contains("Simple") ? EntryType.Simple : EntryType.Bulk;
+	}
+	
+	public class ScrapeTask extends SwingWorker<Void, Integer> {
+		List<IScrapeRequest> requests;
+		int numRequestsDone = 0;
+		
+		public ScrapeTask(List<IScrapeRequest> requests) {
+			this.requests = requests;
+		}
+
+		@Override
+		protected Void doInBackground() throws Exception {
+			for (IScrapeRequest iScrapeRequest : requests) {
+				IPucoScraper scraper = new DefaultPucoScraper();
+				scraper.scrape(iScrapeRequest);
+				publish(1);
+			}
+			
+			return null;
+		}
+		
+		@Override
+		protected void process(List<Integer> chunks) {
+			numRequestsDone += chunks.size();
+			lblNumRows.setText(numRequestsDone + "/" + requests.size());
+			progressBar.setValue((int) Math.round(numRequestsDone*100.0 / requests.size()));
+		}
+	}
 
 	/**
 	 * Initialize the contents of the frame.
@@ -97,14 +184,14 @@ public class MainWindow {
 		frmPucoDataScraper.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		GridBagLayout gridBagLayout = new GridBagLayout();
 		gridBagLayout.columnWidths = new int[] { 434, 0 };
-		gridBagLayout.rowHeights = new int[] { 268, 0 };
+		gridBagLayout.rowHeights = new int[] { 268, 0, 0 };
 		gridBagLayout.columnWeights = new double[] { 1.0, Double.MIN_VALUE };
-		gridBagLayout.rowWeights = new double[] { 1.0, Double.MIN_VALUE };
+		gridBagLayout.rowWeights = new double[] { 1.0, 1.0, Double.MIN_VALUE };
 		frmPucoDataScraper.getContentPane().setLayout(gridBagLayout);
 
-		JTabbedPane tabbedPane = new JTabbedPane(JTabbedPane.TOP);
+		tabbedPane = new JTabbedPane(JTabbedPane.TOP);
 		GridBagConstraints gbc_tabbedPane = new GridBagConstraints();
-		gbc_tabbedPane.insets = new Insets(0, 5, 0, 5);
+		gbc_tabbedPane.insets = new Insets(0, 5, 5, 0);
 		gbc_tabbedPane.fill = GridBagConstraints.BOTH;
 		gbc_tabbedPane.anchor = GridBagConstraints.NORTHWEST;
 		gbc_tabbedPane.gridx = 0;
@@ -147,7 +234,7 @@ public class MainWindow {
 		simplePanel.add(scrollCities, gbc_scrollCities);
 		City.values();
 
-		JList<String> listCities = new JList<String>(new Vector<String>(EnumHelpers.getValuesAsStringList(City.class)));
+		listCities = new JList<String>(new Vector<String>(EnumHelpers.getValuesAsStringList(City.class)));
 		listCities.setSelectedIndex(0);
 		scrollCities.setViewportView(listCities);
 
@@ -168,7 +255,7 @@ public class MainWindow {
 		gbc_scrollReportDates.gridy = 4;
 		simplePanel.add(scrollReportDates, gbc_scrollReportDates);
 
-		JList<String> listReportDates = new JList<String>(
+		listReportDates = new JList<String>(
 				new Vector<String>(ReportDatesGenerator.getCurrentReportDates()));
 		listReportDates.setSelectedIndex(0);
 		scrollReportDates.setViewportView(listReportDates);
@@ -183,14 +270,14 @@ public class MainWindow {
 		simplePanel.add(usagePanel, gbc_usagePanel);
 		usagePanel.setLayout(new CardLayout(0, 0));
 
-		JComboBox cbUtilityType = new JComboBox();
+		cbUtilityType = new JComboBox<UtilityType>();
 		cbUtilityType.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				var layout = (CardLayout) usagePanel.getLayout();
 				layout.show(usagePanel, cbUtilityType.getModel().getSelectedItem().toString());
 			}
 		});
-		cbUtilityType.setModel(new DefaultComboBoxModel<Object>(UtilityType.values()));
+		cbUtilityType.setModel(new DefaultComboBoxModel<UtilityType>(UtilityType.values()));
 		GridBagConstraints gbc_cbUtilityType = new GridBagConstraints();
 		gbc_cbUtilityType.weighty = 1.0;
 		gbc_cbUtilityType.insets = new Insets(0, 0, 5, 0);
@@ -208,7 +295,7 @@ public class MainWindow {
 		gbc_lblRateType.gridy = 2;
 		simplePanel.add(lblRateType, gbc_lblRateType);
 
-		JList<String> listRateTypes = new JList<String>(
+		listRateTypes = new JList<String>(
 				new Vector<String>(EnumHelpers.getValuesAsStringList(RateType.class)));
 		listRateTypes.setSelectedIndex(0);
 		GridBagConstraints gbc_listRateTypes = new GridBagConstraints();
@@ -265,41 +352,23 @@ public class MainWindow {
 		gasUsagePane.add(txtMonthlyUsageGas);
 		txtMonthlyUsageGas.setColumns(10);
 
-		JComboBox cbUnitsGas = new JComboBox();
+		cbUnitsGas = new JComboBox();
 		cbUnitsGas.setModel(new DefaultComboBoxModel(GasUsageUnits.values()));
 		gasUsagePane.add(cbUnitsGas);
-
-		JButton btnNewButton = new JButton("Scrape PUCO");
-		GridBagConstraints gbc_btnNewButton = new GridBagConstraints();
-		gbc_btnNewButton.gridwidth = 2;
-		gbc_btnNewButton.weightx = 1.0;
-		gbc_btnNewButton.insets = new Insets(0, 5, 0, 0);
-		gbc_btnNewButton.fill = GridBagConstraints.HORIZONTAL;
-		gbc_btnNewButton.anchor = GridBagConstraints.NORTH;
-		gbc_btnNewButton.gridx = 0;
-		gbc_btnNewButton.gridy = 6;
-		simplePanel.add(btnNewButton, gbc_btnNewButton);
-
-		btnNewButton.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				IPucoScraper scraper = new DefaultPucoScraper();
-				scraper.scrape(null);
-			}
-		});
 
 		JPanel bulkPanel = new JPanel();
 		tabbedPane.addTab("Advanced - Bulk", null, bulkPanel, null);
 		GridBagLayout gbl_bulkPanel = new GridBagLayout();
 		gbl_bulkPanel.columnWidths = new int[] { 0, 241, 0 };
-		gbl_bulkPanel.rowHeights = new int[] { 0, 0 };
+		gbl_bulkPanel.rowHeights = new int[] {100, 200};
 		gbl_bulkPanel.columnWeights = new double[] { 0.0, 1.0, 1.0 };
-		gbl_bulkPanel.rowWeights = new double[] { 1.0, Double.MIN_VALUE };
+		gbl_bulkPanel.rowWeights = new double[] { 1.0, 0.0 };
 		bulkPanel.setLayout(gbl_bulkPanel);
 
 		JLabel lblNewLabel = new JLabel("CSV File Location:");
 		GridBagConstraints gbc_lblNewLabel = new GridBagConstraints();
 		gbc_lblNewLabel.anchor = GridBagConstraints.EAST;
-		gbc_lblNewLabel.insets = new Insets(0, 0, 0, 5);
+		gbc_lblNewLabel.insets = new Insets(0, 0, 5, 5);
 		gbc_lblNewLabel.gridx = 0;
 		gbc_lblNewLabel.gridy = 0;
 		bulkPanel.add(lblNewLabel, gbc_lblNewLabel);
@@ -312,24 +381,54 @@ public class MainWindow {
 				chooser.setFileFilter(filter);
 				int returnVal = chooser.showOpenDialog(bulkPanel);
 				if (returnVal == JFileChooser.APPROVE_OPTION) {
-					textField.setText(chooser.getSelectedFile().getAbsolutePath());
+					csvFilePath.setText(chooser.getSelectedFile().getAbsolutePath());
 				}
 			}
 		});
 
-		textField = new JTextField();
-		GridBagConstraints gbc_textField = new GridBagConstraints();
-		gbc_textField.insets = new Insets(0, 0, 0, 5);
-		gbc_textField.fill = GridBagConstraints.HORIZONTAL;
-		gbc_textField.gridx = 1;
-		gbc_textField.gridy = 0;
-		bulkPanel.add(textField, gbc_textField);
-		textField.setColumns(10);
+		csvFilePath = new JTextField();
+		GridBagConstraints gbc_csvFilePath = new GridBagConstraints();
+		gbc_csvFilePath.insets = new Insets(0, 0, 5, 5);
+		gbc_csvFilePath.fill = GridBagConstraints.HORIZONTAL;
+		gbc_csvFilePath.gridx = 1;
+		gbc_csvFilePath.gridy = 0;
+		bulkPanel.add(csvFilePath, gbc_csvFilePath);
+		csvFilePath.setColumns(10);
 		GridBagConstraints gbc_btnBrowse = new GridBagConstraints();
+		gbc_btnBrowse.insets = new Insets(0, 0, 5, 0);
 		gbc_btnBrowse.anchor = GridBagConstraints.WEST;
 		gbc_btnBrowse.gridx = 2;
 		gbc_btnBrowse.gridy = 0;
 		bulkPanel.add(btnBrowse, gbc_btnBrowse);
+		
+		progressBar = new JProgressBar();
+		GridBagConstraints gbc_progressBar = new GridBagConstraints();
+		gbc_progressBar.fill = GridBagConstraints.HORIZONTAL;
+		gbc_progressBar.insets = new Insets(0, 0, 5, 5);
+		gbc_progressBar.gridwidth = 2;
+		gbc_progressBar.gridx = 0;
+		gbc_progressBar.gridy = 1;
+		bulkPanel.add(progressBar, gbc_progressBar);
+		
+		lblNumRows = new JLabel("New label");
+		GridBagConstraints gbc_lblNumRows = new GridBagConstraints();
+		gbc_lblNumRows.anchor = GridBagConstraints.WEST;
+		gbc_lblNumRows.insets = new Insets(0, 0, 5, 0);
+		gbc_lblNumRows.gridx = 2;
+		gbc_lblNumRows.gridy = 1;
+		bulkPanel.add(lblNumRows, gbc_lblNumRows);
+		
+		JPanel panel = new JPanel();
+		GridBagConstraints gbc_panel = new GridBagConstraints();
+		gbc_panel.fill = GridBagConstraints.BOTH;
+		gbc_panel.gridx = 0;
+		gbc_panel.gridy = 1;
+		frmPucoDataScraper.getContentPane().add(panel, gbc_panel);
+		
+		JButton btnNewButton = new JButton("Scrape PUCO");
+		btnNewButton.addActionListener(new ScrapePucoActionListener(() -> getEntryType(), getUtilityType(), this, 
+				() -> getCsvFilePath()));
+		panel.add(btnNewButton);
 	}
 
 }

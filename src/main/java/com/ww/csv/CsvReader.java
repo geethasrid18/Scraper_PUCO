@@ -39,7 +39,7 @@ public class CsvReader {
     {
         Reader in = new FileReader(filePath);
 
-        var parser = format.withFirstRecordAsHeader().parse(in);
+        var parser = format.builder().setHeader().setSkipHeaderRecord(true).build().parse(in);
         var records = parser.getRecords();
         
         if (records.size() == 0) {
@@ -54,7 +54,7 @@ public class CsvReader {
         	
         	return parserStrategies.get(recordType.toLowerCase()).parseCsv(records);
         } catch (Exception e) {
-        	throw new InvalidFileException();
+        	throw new InvalidFileException(e.getMessage());
         }
         
     }
