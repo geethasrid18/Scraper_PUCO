@@ -49,8 +49,8 @@ class EqualityDropdownSelector implements IFieldProcessor {
 	}
 
 	private boolean compareElementToValue(WebElement element, String value) {
-		var elementText = element.getText();
-		return value.equals(elementText);
+		var elementText = element.getText().toLowerCase();
+		return value.toLowerCase().equals(elementText);
 	}
 
 	private WebElement findMatchingElement(String value) {
