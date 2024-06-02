@@ -6,13 +6,8 @@
   <component name="ChangeListManager">
     <list default="true" id="1a330b82-1197-4306-919a-3d08af3a0efc" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/ww/MainWindow.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ww/MainWindow.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/com/ww/core/parsers/ElectricScrapeRequestParser.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ww/core/parsers/ElectricScrapeRequestParser.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/ww/core/parsers/IScrapeRequestParser.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ww/core/parsers/IScrapeRequestParser.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/com/ww/scraping/DefaultPucoScraper.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ww/scraping/DefaultPucoScraper.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/ww/scraping/EqualityDropdownSelector.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/ww/scraping/EqualityDropdownSelector.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/CsvValidatorTests.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/CsvValidatorTests.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -54,10 +49,12 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
+    "Application.MainWindow.executor": "Run",
+    "Maven.PucoScraper [package].executor": "Run",
     "RunOnceActivity.OpenProjectViewOnStart": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "WebServerToolWindowFactoryState": "false",
-    "git-widget-placeholder": "feature/csv-reading",
+    "git-widget-placeholder": "master",
     "ignore.virus.scanning.warn.message": "true",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "C:/Users/William Welch/eclipse-workspace/PucoTableauScraper",
@@ -73,7 +70,20 @@
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
-  <component name="RunManager">
+  <component name="RunManager" selected="Application.MainWindow">
+    <configuration name="MainWindow" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="com.ww.MainWindow" />
+      <module name="PucoScraper" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.ww.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
     <configuration name="CsvValidatorTests" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="PucoScraper" />
       <option name="PACKAGE_NAME" value="" />
@@ -85,6 +95,7 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Application.MainWindow" />
         <item itemvalue="JUnit.CsvValidatorTests" />
       </list>
     </recent_temporary>
@@ -92,8 +103,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-9f38398b9061-18abd8497189-intellij.indexing.shared.core-IU-241.14494.240" />
-        <option value="bundled-js-predefined-1d06a55b98c1-74d2a5396914-JavaScript-IU-241.14494.240" />
+        <option value="bundled-jdk-9f38398b9061-39b83d9b5494-intellij.indexing.shared.core-IU-241.17011.79" />
+        <option value="bundled-js-predefined-1d06a55b98c1-0b3e54e931b4-JavaScript-IU-241.17011.79" />
       </set>
     </attachedChunks>
   </component>
@@ -112,6 +123,9 @@
       <workItem from="1714962242523" duration="4000" />
       <workItem from="1714967230233" duration="54000" />
       <workItem from="1714967294238" duration="24000" />
+      <workItem from="1716927367763" duration="716000" />
+      <workItem from="1716928108258" duration="2000" />
+      <workItem from="1716956072210" duration="3957000" />
     </task>
     <servers />
   </component>

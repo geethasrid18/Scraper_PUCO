@@ -10,12 +10,27 @@ import com.ww.core.ElectricScrapeRequest;
 import com.ww.core.IScrapeRequest;
 import com.ww.csv.CsvFieldNames;
 
+import javax.annotation.Nullable;
+
 public class ElectricScrapeRequestParser implements IScrapeRequestParser {
 	public List<IScrapeRequest> parseCsv(List<CSVRecord> records) {
 		List<IScrapeRequest> requests = new ArrayList<IScrapeRequest>();
 		for (CSVRecord record : records) {
-			requests.add(new ElectricScrapeRequest(record.get(CsvFieldNames.CITY), record.get(CsvFieldNames.CUSTOMER_TYPE), record.get(CsvFieldNames.REPORT_DATE), 
-					record.get(CsvFieldNames.MONTHLY_USAGE_KWH), record.get(CsvFieldNames.DEMAND_KW), record.get(CsvFieldNames.REACTIVE_DEMAND_KVAR)));
+			int monthlyUsage = 0;
+			Integer demand = null;
+			Integer reactiveDemand = null;
+
+			var sMonthlyUsage = record.get(CsvFieldNames.MONTHLY_USAGE_KWH);
+			var sDemand = record.get(CsvFieldNames.DEMAND_KW);
+			var sReactiveDemand = record.get(CsvFieldNames.REACTIVE_DEMAND_KVAR);
+
+			monthlyUsage = Double.valueOf(Math.ceil(Double.parseDouble(sMonthlyUsage))).intValue();
+			demand = Double.valueOf(Math.ceil(Double.parseDouble(sDemand))).intValue();
+			reactiveDemand = Double.valueOf(Math.ceil(Double.parseDouble(sReactiveDemand))).intValue();
+
+			requests.add(new ElectricScrapeRequest(record.get(CsvFieldNames.CITY), record.get(CsvFieldNames.CUSTOMER_TYPE),
+					record.get(CsvFieldNames.REPORT_DATE), String.valueOf(monthlyUsage), String.valueOf(demand),
+					String.valueOf(reactiveDemand)));
 		}
 		return requests;
 	}

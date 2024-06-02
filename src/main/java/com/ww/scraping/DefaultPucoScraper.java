@@ -67,19 +67,19 @@ public class DefaultPucoScraper implements IPucoScraper {
 		var downloadButton = _driver.findElement(By.xpath("/html/body/div[1]/div/div/div/div[2]/div[1]/div[2]/button"));
 		wait.until(ExpectedConditions.elementToBeClickable(downloadButton));
 		downloadButton.click();
-		Thread.sleep(10000L);
+		Thread.sleep(15000L);
 	}
-	
+
 	private void quitChrome() {
 		_driver.quit();
 	}
-	
+
 	@Override
 	public void setDropdown(String filterName, String value) {
 		IFieldProcessor processor = new EqualityDropdownSelector(filterName, _driver);
 		processor.setValue(value);
 	}
-	
+
 	@Override
 	public void setTextbox(String fieldName, String value) {
 		IFieldProcessor processor = new TextFieldProcessor(fieldName, _driver);
@@ -94,7 +94,7 @@ public class DefaultPucoScraper implements IPucoScraper {
 			clickInEmptyArea();
 			downloadData();
 		} catch (Exception e) {
-			logger.error("Failed scraping for " + scrapeRequest.getIdentifierText() + System.lineSeparator() + "Error: " 
+			logger.error("Failed scraping for " + scrapeRequest.getIdentifierText() + System.lineSeparator() + "Error: "
 					+ e.getMessage());
 		} finally {
 			quitChrome();
