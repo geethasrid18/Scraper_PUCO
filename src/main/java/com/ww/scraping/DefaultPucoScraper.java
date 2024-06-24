@@ -1,5 +1,7 @@
 package com.ww.scraping;
 
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
@@ -7,6 +9,7 @@ import java.util.Map;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.openqa.selenium.By;
+import org.openqa.selenium.Dimension;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
@@ -31,6 +34,7 @@ public class DefaultPucoScraper implements IPucoScraper {
 		Map<String, Object> prefs = new HashMap<String, Object>();
 		prefs.put("download.default_directory", "C:\scrapes");
 		options.setExperimentalOption("prefs", prefs);
+//		options.addArguments("headless=new", "window-size=1920,1080");
 		return options;
 	}
 	
@@ -56,6 +60,7 @@ public class DefaultPucoScraper implements IPucoScraper {
 		for (String windowHandle : _driver.getWindowHandles()) {
 			if (!originalWindow.contentEquals(windowHandle)) {
 				_driver.switchTo().window(windowHandle);
+				_driver.manage().window().setSize(new Dimension(1000, 800));
 				break;
 			}
 		}
@@ -70,7 +75,7 @@ public class DefaultPucoScraper implements IPucoScraper {
 		Thread.sleep(15000L);
 	}
 
-	private void quitChrome() {
+	public void quitScraper() {
 		_driver.quit();
 	}
 
@@ -93,11 +98,15 @@ public class DefaultPucoScraper implements IPucoScraper {
 			scrapeRequest.setValues(this);
 			clickInEmptyArea();
 			downloadData();
-		} catch (Exception e) {
+		} catch (Throwable e) {
+			StringWriter buffer = new StringWriter();
+			PrintWriter pw = new PrintWriter(buffer);
+			e.printStackTrace(pw);
+			
 			logger.error("Failed scraping for " + scrapeRequest.getIdentifierText() + System.lineSeparator() + "Error: "
-					+ e.getMessage());
+					+ e.getMessage() + System.lineSeparator() + buffer.toString());
 		} finally {
-			quitChrome();
+			quitScraper();
 		}
 	}
 
