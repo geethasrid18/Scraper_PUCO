@@ -148,6 +148,10 @@ public class MainWindow {
 		protected Void doInBackground() throws Exception {
 			for (IScrapeRequest iScrapeRequest : requests) {
 				IPucoScraper scraper = new DefaultPucoScraper();
+				
+				Thread t = new Thread(() -> scraper.quitScraper());
+				Runtime.getRuntime().addShutdownHook(t);
+				
 				scraper.scrape(iScrapeRequest);
 				publish(1);
 			}
