@@ -13,6 +13,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Dimension;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
@@ -79,7 +80,7 @@ public class DefaultPucoScraper implements IPucoScraper {
 		}
 		wait.until(ExpectedConditions.titleIs("View Data: Bill Components WKS"));
 
-		wait.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//*[@title=\"Full Data\"]")));
+		wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//*[@title=\"Full Data\"]")));
 		_driver.findElement(By.xpath("//*[@title=\"Full Data\"]")).click();
 
 		var downloadButton = _driver.findElement(By.xpath("/html/body/div[1]/div/div/div/div[2]/div[1]/div[2]/button"));
