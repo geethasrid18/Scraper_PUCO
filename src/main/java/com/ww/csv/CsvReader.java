@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.List;
 
 import com.ww.core.IScrapeRequest;
+import com.ww.core.helpers.PucoFieldNames;
 import com.ww.core.helpers.exceptions.InvalidFileException;
 import com.ww.core.parsers.IScrapeRequestParser;
 import com.ww.core.parsers.ElectricScrapeRequestParser;
@@ -47,7 +48,7 @@ public class CsvReader {
         }
         
         try {
-        	String recordType = records.get(0).get(CsvFieldNames.RECORD_TYPE);
+        	String recordType = records.get(0).get(PucoFieldNames.RECORD_TYPE);
         	if (!validationStrategies.get(recordType.toLowerCase()).validateFields(records)) {
         		throw new InvalidFileException();
         	}
