@@ -4,7 +4,10 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -13,11 +16,14 @@ import org.openqa.selenium.Dimension;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.firefox.FirefoxDriver;
+import org.openqa.selenium.firefox.FirefoxOptions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Wait;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import com.ww.core.IScrapeRequest;
+import com.ww.core.helpers.PucoFieldNames;
 
 public class DefaultPucoScraper implements IPucoScraper {
 	private WebDriver _driver;
@@ -26,6 +32,7 @@ public class DefaultPucoScraper implements IPucoScraper {
 	
 	public DefaultPucoScraper() {
 		_driver = new ChromeDriver(buildChromeOptions());
+//		_driver = new FirefoxDriver(buildFirefoxOptions());
 		wait = new WebDriverWait(_driver, Duration.ofSeconds(45));
 	}
 	
@@ -38,7 +45,13 @@ public class DefaultPucoScraper implements IPucoScraper {
 		return options;
 	}
 	
+	private FirefoxOptions buildFirefoxOptions() {
+		FirefoxOptions options = new FirefoxOptions();
+		return options;
+	}
+	
 	private void loadPucoTableauDashboard() {
+		Helpers.pauseExecution(1);
 		_driver.manage().window().maximize();
 		_driver.get("https://analytics.das.ohio.gov/t/PUCPUB/views/UtilityRateSurvey/BillComponents");
 		wait.until(ExpectedConditions.visibilityOfAllElementsLocatedBy(
@@ -81,7 +94,16 @@ public class DefaultPucoScraper implements IPucoScraper {
 
 	@Override
 	public void setDropdown(String filterName, String value) {
-		IFieldProcessor processor = new EqualityDropdownSelector(filterName, _driver);
+		Set<String> parameters = new HashSet<String>(List.of(PucoFieldNames.REPORT_DATE));
+		
+		IFieldProcessor processor;
+		
+		if (parameters.contains(filterName)) {
+			processor = new EqualityParameterDropdownSelector(filterName, _driver);
+		} else {
+			processor = new EqualityLegacyDropdownSelector(filterName, _driver);
+		}
+		
 		processor.setValue(value);
 	}
 
@@ -106,7 +128,26 @@ public class DefaultPucoScraper implements IPucoScraper {
 			logger.error("Failed scraping for " + scrapeRequest.getIdentifierText() + System.lineSeparator() + "Error: "
 					+ e.getMessage() + System.lineSeparator() + buffer.toString());
 		} finally {
-			quitScraper();
+			boolean successQuit = false;
+			int numAttempts = 0;
+			
+			while (!successQuit && numAttempts < 4) {
+				boolean threwError = false;
+				
+				try {
+					quitScraper();
+				} catch (Throwable t) {
+					logger.error("Error while quitting driver, retrying. Error: " + t.getMessage());
+					threwError = true;
+				} 
+				
+				if (!threwError) {
+					successQuit = true;
+				} else {
+					Helpers.pauseExecution(1);
+				}
+				numAttempts += 1;
+			}
 		}
 	}
 

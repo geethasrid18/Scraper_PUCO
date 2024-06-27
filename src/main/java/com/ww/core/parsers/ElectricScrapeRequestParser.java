@@ -8,7 +8,7 @@ import org.apache.commons.csv.CSVRecord;
 import com.ww.MainWindow;
 import com.ww.core.ElectricScrapeRequest;
 import com.ww.core.IScrapeRequest;
-import com.ww.csv.CsvFieldNames;
+import com.ww.core.helpers.PucoFieldNames;
 
 import javax.annotation.Nullable;
 
@@ -20,16 +20,16 @@ public class ElectricScrapeRequestParser implements IScrapeRequestParser {
 			Integer demand = null;
 			Integer reactiveDemand = null;
 
-			var sMonthlyUsage = record.get(CsvFieldNames.MONTHLY_USAGE_KWH);
-			var sDemand = record.get(CsvFieldNames.DEMAND_KW);
-			var sReactiveDemand = record.get(CsvFieldNames.REACTIVE_DEMAND_KVAR);
+			var sMonthlyUsage = record.get(PucoFieldNames.MONTHLY_USAGE_KWH);
+			var sDemand = record.get(PucoFieldNames.DEMAND_KW);
+			var sReactiveDemand = record.get(PucoFieldNames.REACTIVE_DEMAND_KVAR);
 
 			monthlyUsage = Double.valueOf(Math.ceil(Double.parseDouble(sMonthlyUsage))).intValue();
 			demand = Double.valueOf(Math.ceil(Double.parseDouble(sDemand))).intValue();
 			reactiveDemand = Double.valueOf(Math.ceil(Double.parseDouble(sReactiveDemand))).intValue();
 
-			requests.add(new ElectricScrapeRequest(record.get(CsvFieldNames.CITY), record.get(CsvFieldNames.CUSTOMER_TYPE),
-					record.get(CsvFieldNames.REPORT_DATE), String.valueOf(monthlyUsage), String.valueOf(demand),
+			requests.add(new ElectricScrapeRequest(record.get(PucoFieldNames.CITY), record.get(PucoFieldNames.CUSTOMER_TYPE),
+					record.get(PucoFieldNames.REPORT_DATE), String.valueOf(monthlyUsage), String.valueOf(demand),
 					String.valueOf(reactiveDemand)));
 		}
 		return requests;
