@@ -11,6 +11,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.List;
 import java.util.Vector;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
@@ -27,6 +29,10 @@ import javax.swing.SwingWorker;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import javax.swing.filechooser.FileNameExtensionFilter;
+
+import org.apache.logging.log4j.LogManager;
+import org.openqa.selenium.manager.SeleniumManager;
+import org.openqa.selenium.remote.RemoteWebDriver;
 
 import com.jgoodies.common.base.SystemUtils;
 import com.ww.core.IScrapeRequest;
@@ -76,6 +82,9 @@ public class MainWindow {
 				try {
 					MainWindow window = new MainWindow();
 					window.frmPucoDataScraper.setVisible(true);
+					
+			        Logger.getLogger(RemoteWebDriver.class.getName()).setLevel(Level.FINEST);
+			        Logger.getLogger(SeleniumManager.class.getName()).setLevel(Level.SEVERE);
 				} catch (Exception e) {
 					e.printStackTrace();
 				}

@@ -1,5 +1,6 @@
 package com.ww.scraping;
 
+import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.time.Duration;
@@ -19,6 +20,7 @@ import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.firefox.FirefoxOptions;
+import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Wait;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -52,7 +54,6 @@ public class DefaultPucoScraper implements IPucoScraper {
 	}
 	
 	private void loadPucoTableauDashboard() {
-		Helpers.pauseExecution(1);
 		_driver.manage().window().maximize();
 		_driver.get("https://analytics.das.ohio.gov/t/PUCPUB/views/UtilityRateSurvey/BillComponents");
 		wait.until(ExpectedConditions.visibilityOfAllElementsLocatedBy(
@@ -61,7 +62,9 @@ public class DefaultPucoScraper implements IPucoScraper {
 
 	private void clickInEmptyArea() {
 		_driver.findElement(By.xpath("//*[@id=\"title8719939456359191566_12547043019288207132\"]/div[1]/div")).click();
-		Helpers.pauseExecution(5);
+		Actions actions = new Actions(_driver);
+		actions.pause(Duration.ofSeconds(5));
+		actions.build().perform();
 		Helpers.waitForLoadingToFinish(_driver, wait);
 	}
 
@@ -86,11 +89,29 @@ public class DefaultPucoScraper implements IPucoScraper {
 		var downloadButton = _driver.findElement(By.xpath("/html/body/div[1]/div/div/div/div[2]/div[1]/div[2]/button"));
 		wait.until(ExpectedConditions.elementToBeClickable(downloadButton));
 		downloadButton.click();
-		Thread.sleep(15000L);
+		Actions actions = new Actions(_driver);
+		actions.pause(Duration.ofSeconds(15));
+		actions.build().perform();
 	}
 
 	public void quitScraper() {
-		_driver.quit();
+		var successfulQuit = true;
+		Throwable error = null;
+		
+		try {
+			_driver.quit();
+		} catch (Throwable t) {
+			error = t;
+			successfulQuit = false;
+		}
+		
+		ProcessHandle.allProcesses()
+			.filter(p -> p.info().command().map(c -> c.toLowerCase().contains("chrome")).orElse(false))
+			.map(p -> p.destroyForcibly());
+		
+		if (!successfulQuit && error != null) {
+			throw new RuntimeException(error);
+		}
 	}
 
 	@Override
@@ -145,7 +166,9 @@ public class DefaultPucoScraper implements IPucoScraper {
 				if (!threwError) {
 					successQuit = true;
 				} else {
-					Helpers.pauseExecution(1);
+					Actions actions = new Actions(_driver);
+					actions.pause(Duration.ofSeconds(1));
+					actions.build().perform();
 				}
 				numAttempts += 1;
 			}
